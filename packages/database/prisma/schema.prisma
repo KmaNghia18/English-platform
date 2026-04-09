@@ -1,0 +1,469 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum CEFRLevel {
+  A1
+  A2
+  B1
+  B2
+  C1
+  C2
+}
+
+enum LessonType {
+  VOCABULARY
+  GRAMMAR
+  READING
+  LISTENING
+  WRITING
+  SPEAKING
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  FILL_BLANK
+  MATCHING
+  SHORT_ANSWER
+}
+
+enum AchievementType {
+  STREAK
+  VOCABULARY
+  LESSON_COMPLETE
+  LEVEL_UP
+  QUIZ_PERFECT
+  FLASHCARD
+}
+
+// ============================================
+// USER
+// ============================================
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String?
+  avatar        String?
+  emailVerified Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Auth
+  passwordHash  String?   // sha256(password + salt)
+  passwordSalt  String?   // random 16 bytes hex
+
+  // OAuth sessions
+  sessions      Session[]
+  accounts      Account[]
+
+  // Learning
+  currentLevel  CEFRLevel          @default(A1)
+  targetLevel   CEFRLevel          @default(B2)
+  nativeLanguage String            @default("vi")
+  dailyGoalMinutes Int             @default(15)
+
+  // Relations
+  progress      UserProgress[]
+  streak        UserStreak?
+  flashcardReviews FlashcardReview[]
+  quizAttempts  QuizAttempt[]
+  bookmarks     Bookmark[]
+  achievements  UserAchievement[]
+  conversations ConversationSession[]
+  xpHistory     XPHistory[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  provider          String
+  providerAccountId String
+  accessToken       String?
+  refreshToken      String?
+  expiresAt         DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@map("verifications")
+}
+
+// ============================================
+// CEFR LEVELS & CONTENT
+// ============================================
+
+model Level {
+  id          String    @id @default(cuid())
+  code        CEFRLevel @unique
+  nameEn      String
+  nameVi      String
+  descriptionEn String?
+  descriptionVi String?
+  order       Int
+  minXP       Int       @default(0)
+  color       String    @default("#3B82F6")
+
+  lessons     Lesson[]
+  vocabularies Vocabulary[]
+  grammarRules GrammarRule[]
+
+  @@map("levels")
+}
+
+model Lesson {
+  id           String      @id @default(cuid())
+  levelId      String
+  type         LessonType
+  titleEn      String
+  titleVi      String
+  descriptionEn String?
+  descriptionVi String?
+  order        Int
+  durationMin  Int         @default(10)
+  xpReward     Int         @default(10)
+  content      Json        // flexible content per lesson type
+  isPublished  Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  level        Level        @relation(fields: [levelId], references: [id])
+  quizzes      Quiz[]
+  progress     UserProgress[]
+  bookmarks    Bookmark[]
+
+  @@map("lessons")
+}
+
+// ============================================
+// VOCABULARY
+// ============================================
+
+model Vocabulary {
+  id            String    @id @default(cuid())
+  levelId       String
+  word          String
+  phonetic      String?
+  audioUrl      String?
+  definitionEn  String
+  definitionVi  String
+  exampleEn     String?
+  exampleVi     String?
+  imageUrl      String?
+  partOfSpeech  String?   // noun, verb, adjective...
+  tags          String    @default("[]") // JSON-encoded array
+  isPublished   Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  level         Level     @relation(fields: [levelId], references: [id])
+  flashcards    Flashcard[]
+
+  @@unique([word, levelId])
+  @@map("vocabularies")
+}
+
+// ============================================
+// GRAMMAR
+// ============================================
+
+model GrammarRule {
+  id            String    @id @default(cuid())
+  levelId       String
+  titleEn       String
+  titleVi       String
+  explanationEn String
+  explanationVi String
+  formula       String?
+  examples      Json      // array of {en, vi} pairs
+  order         Int
+  isPublished   Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  level         Level     @relation(fields: [levelId], references: [id])
+
+  @@map("grammar_rules")
+}
+
+// ============================================
+// FLASHCARD SRS SYSTEM
+// ============================================
+
+model FlashcardDeck {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  isSystem    Boolean    @default(false) // system-generated deck
+  levelCode   CEFRLevel?
+  createdAt   DateTime   @default(now())
+
+  flashcards  Flashcard[]
+
+  @@map("flashcard_decks")
+}
+
+model Flashcard {
+  id           String        @id @default(cuid())
+  deckId       String
+  vocabularyId String?
+  frontText    String
+  backText     String
+  audioUrl     String?
+  imageUrl     String?
+  createdAt    DateTime      @default(now())
+
+  deck         FlashcardDeck  @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  vocabulary   Vocabulary?    @relation(fields: [vocabularyId], references: [id])
+  reviews      FlashcardReview[]
+
+  @@map("flashcards")
+}
+
+model FlashcardReview {
+  id           String    @id @default(cuid())
+  userId       String
+  flashcardId  String
+  // SM-2 Algorithm fields
+  ease         Float     @default(2.5)   // easiness factor
+  interval     Int       @default(1)     // days until next review
+  repetitions  Int       @default(0)     // total reviews
+  quality      Int?                      // last quality 0-5
+  nextReview   DateTime  @default(now())
+  lastReview   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flashcard    Flashcard @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, flashcardId])
+  @@map("flashcard_reviews")
+}
+
+// ============================================
+// QUIZ SYSTEM
+// ============================================
+
+model Quiz {
+  id          String    @id @default(cuid())
+  lessonId    String?
+  titleEn     String
+  titleVi     String
+  type        String    @default("lesson") // lesson | level_test | placement | mock_exam
+  passingScore Int      @default(70)
+  xpReward    Int       @default(20)
+  timeLimitSec Int?
+  isPublished Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  lesson      Lesson?   @relation(fields: [lessonId], references: [id])
+  questions   QuizQuestion[]
+  attempts    QuizAttempt[]
+
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id           String       @id @default(cuid())
+  quizId       String
+  type         QuestionType
+  questionEn   String
+  questionVi   String?
+  options      Json?        // array of {id, text, isCorrect}
+  correctAnswer String
+  explanationEn String?
+  explanationVi String?
+  order        Int
+  points       Int          @default(1)
+
+  quiz         Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("quiz_questions")
+}
+
+model QuizAttempt {
+  id          String    @id @default(cuid())
+  userId      String
+  quizId      String
+  score       Int
+  maxScore    Int
+  passed      Boolean
+  timeSpentSec Int?
+  answers     Json      // array of {questionId, answer, correct}
+  xpEarned    Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz        Quiz      @relation(fields: [quizId], references: [id])
+
+  @@map("quiz_attempts")
+}
+
+// ============================================
+// PROGRESS & GAMIFICATION
+// ============================================
+
+model UserProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  lessonId    String
+  completed   Boolean   @default(false)
+  score       Int?
+  timeSpentSec Int?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      Lesson    @relation(fields: [lessonId], references: [id])
+
+  @@unique([userId, lessonId])
+  @@map("user_progress")
+}
+
+model UserStreak {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  currentStreak Int       @default(0)
+  longestStreak Int       @default(0)
+  totalXP       Int       @default(0)
+  totalMinutes  Int       @default(0)
+  lastActivityAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_streaks")
+}
+
+model XPHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int
+  source    String   // lesson, quiz, flashcard, streak_bonus...
+  sourceId  String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("xp_history")
+}
+
+model Achievement {
+  id          String          @id @default(cuid())
+  type        AchievementType
+  nameEn      String
+  nameVi      String
+  descEn      String
+  descVi      String
+  iconUrl     String?
+  xpReward    Int             @default(50)
+  condition   Json            // {type, threshold} e.g. {type:"streak", threshold:7}
+
+  users       UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  achievementId String
+  earnedAt      DateTime    @default(now())
+
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  lessonId  String?
+  wordId    String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson    Lesson?  @relation(fields: [lessonId], references: [id])
+
+  @@map("bookmarks")
+}
+
+// ============================================
+// AI CONVERSATION
+// ============================================
+
+model ConversationSession {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String?
+  scenario  String?  // job_interview, travel, daily_chat...
+  level     CEFRLevel
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  ConversationMessage[]
+
+  @@map("conversation_sessions")
+}
+
+model ConversationMessage {
+  id         String   @id @default(cuid())
+  sessionId  String
+  role       String   // user | assistant
+  content    String
+  feedback   Json?    // AI grammar/vocab feedback
+  createdAt  DateTime @default(now())
+
+  session    ConversationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("conversation_messages")
+}

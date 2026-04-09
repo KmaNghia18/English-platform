@@ -1,0 +1,162 @@
+{
+  "en": {
+    "nav": {
+      "home": "Home",
+      "lessons": "Lessons",
+      "vocabulary": "Vocabulary",
+      "flashcards": "Flashcards",
+      "quiz": "Quiz",
+      "ai_chat": "AI Chat",
+      "progress": "Progress",
+      "leaderboard": "Leaderboard",
+      "profile": "Profile",
+      "login": "Login",
+      "register": "Sign Up",
+      "logout": "Logout"
+    },
+    "levels": {
+      "A1": "Beginner",
+      "A2": "Elementary",
+      "B1": "Intermediate",
+      "B2": "Upper Intermediate",
+      "C1": "Advanced",
+      "C2": "Proficient",
+      "all": "All Levels"
+    },
+    "home": {
+      "hero_title": "Master English with AI",
+      "hero_subtitle": "Personalized learning path from A1 to C2, powered by artificial intelligence",
+      "cta_start": "Start Learning Free",
+      "cta_placement": "Take Placement Test",
+      "stats_learners": "Active Learners",
+      "stats_lessons": "Lessons",
+      "stats_words": "Vocabulary Words",
+      "features_title": "Everything You Need to Learn English",
+      "feature_levels": "CEFR Levels",
+      "feature_levels_desc": "Structured path from A1 Beginner to C2 Proficient",
+      "feature_ai": "AI Conversation",
+      "feature_ai_desc": "Practice speaking with Claude AI, get instant feedback",
+      "feature_srs": "Smart Flashcards",
+      "feature_srs_desc": "Spaced repetition system that remembers what you forget",
+      "feature_gamification": "Gamification",
+      "feature_gamification_desc": "Earn XP, maintain streaks, unlock achievements"
+    },
+    "auth": {
+      "login_title": "Welcome back",
+      "login_subtitle": "Sign in to continue your learning journey",
+      "register_title": "Start learning today",
+      "register_subtitle": "Create your free account",
+      "email": "Email",
+      "password": "Password",
+      "name": "Full Name",
+      "google": "Continue with Google",
+      "or": "or",
+      "no_account": "Don't have an account?",
+      "have_account": "Already have an account?"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "daily_goal": "Daily Goal",
+      "streak": "Day Streak",
+      "total_xp": "Total XP",
+      "level": "Current Level",
+      "continue": "Continue Learning",
+      "review_due": "Flashcards Due",
+      "recent_activity": "Recent Activity"
+    },
+    "common": {
+      "loading": "Loading...",
+      "error": "Something went wrong",
+      "retry": "Try again",
+      "save": "Save",
+      "cancel": "Cancel",
+      "next": "Next",
+      "prev": "Previous",
+      "done": "Done",
+      "start": "Start",
+      "complete": "Complete",
+      "minutes": "min",
+      "xp": "XP"
+    }
+  },
+  "vi": {
+    "nav": {
+      "home": "Trang chủ",
+      "lessons": "Bài học",
+      "vocabulary": "Từ vựng",
+      "flashcards": "Thẻ ghi nhớ",
+      "quiz": "Kiểm tra",
+      "ai_chat": "Chat AI",
+      "progress": "Tiến độ",
+      "leaderboard": "Bảng xếp hạng",
+      "profile": "Hồ sơ",
+      "login": "Đăng nhập",
+      "register": "Đăng ký",
+      "logout": "Đăng xuất"
+    },
+    "levels": {
+      "A1": "Sơ cấp",
+      "A2": "Tiền trung cấp",
+      "B1": "Trung cấp",
+      "B2": "Trung cao cấp",
+      "C1": "Cao cấp",
+      "C2": "Thành thạo",
+      "all": "Tất cả cấp độ"
+    },
+    "home": {
+      "hero_title": "Thành Thạo Tiếng Anh Cùng AI",
+      "hero_subtitle": "Lộ trình học cá nhân hóa từ A1 đến C2, được hỗ trợ bởi trí tuệ nhân tạo",
+      "cta_start": "Bắt Đầu Học Miễn Phí",
+      "cta_placement": "Làm Bài Kiểm Tra Trình Độ",
+      "stats_learners": "Học viên",
+      "stats_lessons": "Bài học",
+      "stats_words": "Từ vựng",
+      "features_title": "Tất Cả Những Gì Bạn Cần Để Học Tiếng Anh",
+      "feature_levels": "Cấp Độ CEFR",
+      "feature_levels_desc": "Lộ trình cấu trúc từ A1 Sơ cấp đến C2 Thành thạo",
+      "feature_ai": "Hội Thoại AI",
+      "feature_ai_desc": "Luyện nói với Claude AI, nhận phản hồi lập tức",
+      "feature_srs": "Thẻ Ghi Nhớ Thông Minh",
+      "feature_srs_desc": "Hệ thống lặp lại cách quãng giúp bạn nhớ lâu hơn",
+      "feature_gamification": "Trò Chơi Hóa",
+      "feature_gamification_desc": "Kiếm XP, duy trì chuỗi ngày học, mở khóa thành tích"
+    },
+    "auth": {
+      "login_title": "Chào mừng trở lại",
+      "login_subtitle": "Đăng nhập để tiếp tục hành trình học của bạn",
+      "register_title": "Bắt đầu học ngay hôm nay",
+      "register_subtitle": "Tạo tài khoản miễn phí của bạn",
+      "email": "Email",
+      "password": "Mật khẩu",
+      "name": "Họ và tên",
+      "google": "Tiếp tục với Google",
+      "or": "hoặc",
+      "no_account": "Chưa có tài khoản?",
+      "have_account": "Đã có tài khoản?"
+    },
+    "dashboard": {
+      "title": "Bảng Điều Khiển",
+      "daily_goal": "Mục Tiêu Hôm Nay",
+      "streak": "Ngày Liên Tiếp",
+      "total_xp": "Tổng XP",
+      "level": "Cấp Độ Hiện Tại",
+      "continue": "Tiếp Tục Học",
+      "review_due": "Thẻ Cần Ôn",
+      "recent_activity": "Hoạt Động Gần Đây"
+    },
+    "common": {
+      "loading": "Đang tải...",
+      "error": "Có lỗi xảy ra",
+      "retry": "Thử lại",
+      "save": "Lưu",
+      "cancel": "Hủy",
+      "next": "Tiếp theo",
+      "prev": "Trước",
+      "done": "Hoàn thành",
+      "start": "Bắt đầu",
+      "complete": "Hoàn thành",
+      "minutes": "phút",
+      "xp": "XP"
+    }
+  }
+}
