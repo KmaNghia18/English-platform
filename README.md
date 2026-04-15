@@ -1,4 +1,5 @@
 # 🎓 EnglishAI — Học Tiếng Anh Cùng AI
+# https://english-platform-ten.vercel.app/
 
 > **Nền tảng học tiếng Anh toàn diện** với lộ trình CEFR A1→C2, AI conversation, flashcard SRS, quiz tương tác và nhiều tính năng luyện tập.
 
